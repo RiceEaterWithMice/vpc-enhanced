@@ -375,7 +375,7 @@ bool CPropertyStates::SetStringProperty( ToolProperty_t *pToolProperty, CProject
 	if ( !V_stricmp( pToolProperty->m_ParseString.Get(), "$CommandLine" ) && !V_strnicmp( buff, "echo ", 5 ) )
 	{
 		// the COM layer auto appended a CR-LF for a command line with an echo
-		int len = strlen( buff );
+		size_t len = strlen( buff );
 		if ( ( len >= 1 && buff[len-1] != '\n' ) &&
 			( len >= 12 && V_stricmp( buff + len - 12, "&#x0D;&#x0A;" ) ) )
 		{

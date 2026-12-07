@@ -215,21 +215,21 @@ template< class T >
 inline const T& CUtlFixedMemory<T>::operator[]( intp i ) const
 {
 	Assert( IsIdxValid(i) );
-	return *( T* )i;
+	return *reinterpret_cast<T*>( i );
 }
 
 template< class T >
 inline T& CUtlFixedMemory<T>::Element( intp i )
 {
 	Assert( IsIdxValid(i) );
-	return *( T* )i;
+	return *reinterpret_cast<T*>( i );
 }
 
 template< class T >
 inline const T& CUtlFixedMemory<T>::Element( intp i ) const
 {
 	Assert( IsIdxValid(i) );
-	return *( T* )i;
+	return *reinterpret_cast<T*>( i );
 }
 
 
