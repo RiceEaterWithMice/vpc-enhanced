@@ -28,75 +28,13 @@ public:
 };
 
 
-struct RegStartPoint
-{
-	HKEY baseKey;
-	const char* const baseDir;
-};
+// Visual C++ project-system GUID used by both .vcproj and .vcxproj solution entries.
+// It is part of the solution format and does not depend on an installed IDE or registry state.
+static constexpr char k_szVisualCppProjectTypeGuid[] = "{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}";
 
 class CSolutionGenerator_Win32 : public IBaseSolutionGenerator
 {
 public:
-	void GetVCPROJSolutionGUID( char (&szSolutionGUID)[256] )
-	{
-		HKEY hKey;
-		int firstVer = 8;
-		const int lastVer = 17; // Handle up to VS 17, AKA VS 2022
-		if ( g_pVPC->Is2010() )
-			firstVer = 10;
-		else if ( g_pVPC->Is2008() )
-			firstVer = 9;
-
-		for (int vsVer = firstVer; vsVer <= lastVer; ++vsVer)
-		{
-			// Handle both VisualStudio and VCExpress (used by some SourceSDK customers)
-			const char* productName[] =
-			{
-				"VisualStudio",
-				"VCExpress",
-			};
-			for ( int productNumber = 0; productNumber < ARRAYSIZE(productName); ++productNumber )
-			{
-				char pRegKeyName[1000];
-				V_snprintf( pRegKeyName, ARRAYSIZE(pRegKeyName), "Software\\Microsoft\\%s\\%d.0\\Projects", productName[ productNumber ], vsVer );
-				LONG ret = RegOpenKeyEx( HKEY_LOCAL_MACHINE, pRegKeyName, 0, KEY_READ, &hKey );
-				//if ( ret != ERROR_SUCCESS )
-				//	g_pVPC->VPCError( "Unable to open registry key %s.", pRegKeyName );
-
-				for ( int i=0; i < 200; i++ )
-				{
-					char szKeyName[MAX_PATH];
-					DWORD dwKeyNameSize = sizeof( szKeyName );
-					ret = RegEnumKeyEx( hKey, i, szKeyName, &dwKeyNameSize, NULL, NULL, NULL, NULL );
-					if ( ret == ERROR_NO_MORE_ITEMS )
-						break;
-			
-					HKEY hSubKey;
-					LONG ret = RegOpenKeyEx( hKey, szKeyName, 0, KEY_READ, &hSubKey );
-					if ( ret == ERROR_SUCCESS )
-					{
-						DWORD dwType;
-						char ext[MAX_PATH];
-						DWORD dwExtLen = sizeof( ext );
-						ret = RegQueryValueEx( hSubKey, "DefaultProjectExtension", NULL, &dwType, (BYTE*)ext, &dwExtLen );
-						RegCloseKey( hSubKey );
-
-						// VS 2012 and beyond has the DefaultProjectExtension as vcxproj instead of vcproj
-						if ( ret == ERROR_SUCCESS && dwType == REG_SZ && ( V_stricmp( ext, "vcproj" ) == 0 || V_stricmp( ext, "vcxproj" ) == 0 ) )
-						{
-							V_strncpy( szSolutionGUID, szKeyName, ARRAYSIZE(szSolutionGUID) );
-							RegCloseKey( hKey );
-							return;
-						}
-					}
-				}
-
-				RegCloseKey( hKey );
-			}
-		}
-		g_pVPC->VPCError( "Unable to find RegKey for .vcproj or .vcxproj files in solutions." );
-	}
-
 	virtual void GenerateSolutionFile( const char *pSolutionFilename, CUtlVector<CDependency_Project*> &projects )
 	{
 		// Default extension.
@@ -108,9 +46,6 @@ public:
 		}
 
 		ConColorMsg(Color(104,224,18,255), "\nWriting solution file %s.\n\n", pSolutionFilename);
-
-		char szSolutionGUID[256];
-		GetVCPROJSolutionGUID( szSolutionGUID );
 
 		CUtlVector<CVCProjInfo> vcprojInfos;
 		GetProjectInfos( projects, vcprojInfos );
@@ -194,7 +129,7 @@ public:
 			if ( !V_MakeRelativePath( pFullProjectFilename, g_pVPC->GetSourcePath(), szRelativeFilename, sizeof( szRelativeFilename ) ) )
 				g_pVPC->VPCError( "Can't make a relative path (to the base source directory) for %s.", pFullProjectFilename );
 
-			fprintf( fp, "Project(\"%s\") = \"%s\", \"%s\", \"{%s}\"\n", szSolutionGUID, pProjInfo->m_ProjectName.String(), szRelativeFilename, pProjInfo->m_ProjectGUID.String() );
+			fprintf( fp, "Project(\"%s\") = \"%s\", \"%s\", \"{%s}\"\n", k_szVisualCppProjectTypeGuid, pProjInfo->m_ProjectName.String(), szRelativeFilename, pProjInfo->m_ProjectGUID.String() );
 			bool bHasDependencies = false;
 
 			for ( int iTestProject=0; iTestProject < projects.Count(); iTestProject++ )

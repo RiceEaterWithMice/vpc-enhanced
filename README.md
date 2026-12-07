@@ -40,6 +40,14 @@ Windows builds use the native Windows tier0/platform and Visual Studio project g
 Linux and macOS builds use the POSIX tier0/platform sources and the Makefile, CodeLite, and
 Xcode generators supported by the source tree.
 
+## Project and solution generation
+
+VPC generates project and solution files without requiring the corresponding IDE to be
+installed. Visual Studio solution entries use the standard Visual C++ project-system GUID
+instead of discovering it from the local Windows registry. Xcode projects and Makefiles are
+selected from the requested target platform in the same way. The IDE or build toolchain is
+only needed later to open or build the generated files.
+
 ## Legacy build files
 
 The Visual Studio solution and project files remain available for existing workflows.
