@@ -59,13 +59,19 @@ CMake is the recommended cross-platform build entry point.
 
 The Windows generator supports these project formats:
 
-| Selector | Generated project | Solution format |
+| Selector | Generated project | Solution format | MSVC toolset |
 | --- | --- | --- |
 | `/2005` | Legacy `.vcproj` | 9.00 |
 | `/2008` | Legacy `.vcproj` | 10.00 |
-| `/2010` | MSBuild `.vcxproj` | 11.00 |
-| `/2012`, `/2013`, `/2015`, `/2019`, `/2022`, `/2026` | MSBuild `.vcxproj` | 12.00 |
+| `/2010` | MSBuild `.vcxproj` | 11.00 | `v100` |
+| `/2012` | MSBuild `.vcxproj` | 12.00 | `v110` |
+| `/2013` | MSBuild `.vcxproj` | 12.00 | `v120` |
+| `/2015` | MSBuild `.vcxproj` | 12.00 | `v140` |
+| `/2017` | MSBuild `.vcxproj` | 12.00 | `v141` |
+| `/2019` | MSBuild `.vcxproj` | 12.00 | `v142` |
+| `/2022` | MSBuild `.vcxproj` | 12.00 | `v143` |
+| `/2026` (or `/2025`) | MSBuild `.vcxproj` | 12.00 | `v145` |
 
 Visual Studio 2026 is the product released in November 2025. `/2025` is accepted as a
 release-year alias for `/2026`; generated files identify the product as Visual Studio 2026.
-Visual Studio 2022 remains the default target.
+Visual Studio 2022 remains the default target. Standard MSVC toolset values in project scripts are normalized to the selected Visual Studio target; custom toolset identifiers are preserved. To deliberately use an older installed toolset, pass an MSBuild override such as `/p:PlatformToolset=v140`.

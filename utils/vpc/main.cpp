@@ -550,6 +550,7 @@ void CVPC::SpewUsage( void )
 			Log_Msg( LOG_VPC, "[/2025]:       Alias for Visual Studio 2026 (released in 2025)\n" );
 			Log_Msg( LOG_VPC, "[/2022]:       Generate projects and solutions for Visual Studio 2022 [default]\n");
 			Log_Msg( LOG_VPC, "[/2019]:       Generate projects and solutions for Visual Studio 2019\n" );
+			Log_Msg( LOG_VPC, "[/2017]:       Generate projects and solutions for Visual Studio 2017\n" );
 			Log_Msg( LOG_VPC, "[/2015]:       Generate projects and solutions for Visual Studio 2015\n" );
 			Log_Msg( LOG_VPC, "[/2013]:       Generate projects and solutions for Visual Studio 2013\n" );
 			Log_Msg( LOG_VPC, "[/2012]:       Generate projects and solutions for Visual Studio 2012\n" );
@@ -891,6 +892,11 @@ void CVPC::HandleSingleCommandLineArg( const char *pArg )
 		else if ( !V_stricmp( pArgName, "2015" ) )
 		{
 			m_eVSVersion = k_EVSVersion_2015;
+			m_ExtraOptionsCRCString += pArgName;
+		}
+		else if ( !V_stricmp( pArgName, "2017" ) )
+		{
+			m_eVSVersion = k_EVSVersion_2017;
 			m_ExtraOptionsCRCString += pArgName;
 		}
 		else if ( !V_stricmp( pArgName, "2019" ) )
@@ -1609,6 +1615,13 @@ void CVPC::SetMacrosAndConditionals()
 			SetConditional( "VS2013", true );
 			m_bUseVS2010FileFormat = true;
 			break;
+		case k_EVSVersion_2017:
+			m_ExtraOptionsCRCString += "VS2017";
+			SetConditional( "VS2017", true );
+			SetConditional( "VS2015", true );
+			SetConditional( "VS2013", true );
+			m_bUseVS2010FileFormat = true;
+			break;
 		case k_EVSVersion_2019:
 			m_ExtraOptionsCRCString += "VS2019";
 			SetConditional("VS2019", true);
@@ -1975,6 +1988,8 @@ void CVPC::SetupGenerators()
 			pchLogLine = "Generating for Visual Studio 2022.\n";
 		else if (m_eVSVersion == k_EVSVersion_2019)
 			pchLogLine = "Generating for Visual Studio 2019.\n";
+		else if (m_eVSVersion == k_EVSVersion_2017)
+			pchLogLine = "Generating for Visual Studio 2017.\n";
 		else if (m_eVSVersion == k_EVSVersion_2015)
 			pchLogLine = "Generating for Visual Studio 2015.\n";
 		else if ( m_eVSVersion == k_EVSVersion_2013 )

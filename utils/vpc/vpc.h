@@ -177,6 +177,7 @@ enum EVSVersion
 	k_EVSVersion_2012,
 	k_EVSVersion_2013,
 	k_EVSVersion_2015,
+	k_EVSVersion_2017,
 	k_EVSVersion_2019,
 	k_EVSVersion_2022,
 	k_EVSVersion_2026,
@@ -215,9 +216,25 @@ public:
 	bool		Is2012()				{ return m_eVSVersion == k_EVSVersion_2012; }	// When this returns true so does Is2010() because of the file format similarities
 	bool		Is2013()				{ return m_eVSVersion == k_EVSVersion_2013; }	// When this returns true so does Is2010() because of the file format similarities
 	bool		Is2015()				{ return m_eVSVersion == k_EVSVersion_2015; }	// When this returns true so does Is2010() because of the file format similarities
+	bool		Is2017()				{ return m_eVSVersion == k_EVSVersion_2017; }	// When this returns true so does Is2010() because of the file format similarities
 	bool		Is2019()				{ return m_eVSVersion == k_EVSVersion_2019; }	// When this returns true so does Is2010() because of the file format similarities
 	bool		Is2022()				{ return m_eVSVersion == k_EVSVersion_2022; }	// When this returns true so does Is2010() because of the file format similarities
 	bool		Is2026()				{ return m_eVSVersion == k_EVSVersion_2026; }	// Uses the modern MSBuild project format
+	const char *GetPlatformToolset() const
+	{
+		switch ( m_eVSVersion )
+		{
+		case k_EVSVersion_2010: return "v100";
+		case k_EVSVersion_2012: return "v110";
+		case k_EVSVersion_2013: return "v120";
+		case k_EVSVersion_2015: return "v140";
+		case k_EVSVersion_2017: return "v141";
+		case k_EVSVersion_2019: return "v142";
+		case k_EVSVersion_2022: return "v143";
+		case k_EVSVersion_2026: return "v145";
+		default: return NULL;
+		}
+	}
 	bool		IsDedicatedBuild()		{ return m_bDedicatedBuild;	}
 	bool		IsUnity()				{ return m_bUseUnity; }
 	bool		IsShowCaseIssues()		{ return m_bShowCaseIssues; }

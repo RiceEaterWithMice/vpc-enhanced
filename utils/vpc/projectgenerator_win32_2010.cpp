@@ -532,6 +532,25 @@ bool CProjectGenerator_Win32_2010::WriteTool( const char *pToolName, const CProj
 	return true;
 }	
 
+static bool IsStandardMSVCPlatformToolset( const char *pToolset )
+{
+	if ( !pToolset )
+		return false;
+
+	static const char *s_StandardToolsets[] =
+	{
+		"v100", "v110", "v120", "v140", "v141", "v142", "v143", "v145"
+	};
+
+	for ( int i = 0; i < ARRAYSIZE( s_StandardToolsets ); ++i )
+	{
+		if ( !V_stricmp( pToolset, s_StandardToolsets[i] ) )
+			return true;
+	}
+
+	return false;
+}
+
 bool CProjectGenerator_Win32_2010::WriteProperty( const PropertyState_t *pPropertyState, bool bEmitConfiguration, const char *pConfigName, const char *pOutputName, const char *pOutputValue )
 {
 	if ( !pPropertyState )
@@ -577,7 +596,16 @@ bool CProjectGenerator_Win32_2010::WriteProperty( const PropertyState_t *pProper
 		break;
 
 	case PT_STRING:
-		m_XMLWriter.WriteLineNode( pOutputName, pCondition, m_XMLWriter.FixupXMLString( pPropertyState->m_StringValue.Get() ) );
+		{
+			const char *pStringValue = pPropertyState->m_StringValue.Get();
+			if ( pOutputName && !V_stricmp( pOutputName, "PlatformToolset" ) && IsStandardMSVCPlatformToolset( pStringValue ) )
+			{
+				const char *pTargetToolset = g_pVPC->GetPlatformToolset();
+				if ( pTargetToolset )
+					pStringValue = pTargetToolset;
+			}
+			m_XMLWriter.WriteLineNode( pOutputName, pCondition, m_XMLWriter.FixupXMLString( pStringValue ) );
+		}
 		break;
 
 	case PT_LIST:
