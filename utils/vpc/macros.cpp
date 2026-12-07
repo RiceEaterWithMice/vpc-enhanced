@@ -106,9 +106,9 @@ void CVPC::ResolveMacrosInStringInternal( char const *pString, char *pOutBuff, i
 	do
 	{
 		bDone = true;
-		bool bDoReplace = true;
 		for ( i=0; i<m_Macros.Count(); i++ )
 		{
+			bool bDoReplace = true;
 			const char *pMacroToken = m_Macros[i].name.String();
 			const size_t macroTokenLength = strlen( pMacroToken );
 			if ( macroTokenLength >= sizeof( macroName ) - 1 )

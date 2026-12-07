@@ -490,6 +490,10 @@ bool Sys_ReplaceString( const char *pStream, const char *pSearch, const char *pR
 	return bReplaced;
 }
 
+//--------------------------------------------------------------------------------
+// string match with wildcards.
+// '?' = match any char
+//--------------------------------------------------------------------------------
 bool Sys_StringPatternMatch( char const *pSrcPattern, char const *pString )
 {
 	for (;;)
