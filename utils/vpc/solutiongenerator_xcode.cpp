@@ -1052,11 +1052,10 @@ void CSolutionGenerator_Xcode::GenerateSolutionFile( const char *pSolutionFilena
 
             ++cProjectsPreviously;
 
-            int len = strlen( line ) - 1;
-            while ( line[len] == '\n' || line[len] == '\r' )
+            size_t len = strlen( line );
+            while ( len > 0 && ( line[len - 1] == '\n' || line[len - 1] == '\r' ) )
             {
-                line[len] = '\0';
-                len--;
+                line[--len] = '\0';
             }
 
             // N^2 sucks, but N is small

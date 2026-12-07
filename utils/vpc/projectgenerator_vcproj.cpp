@@ -365,7 +365,7 @@ bool CPropertyStates::SetStringProperty( ToolProperty_t *pToolProperty, CProject
 
 	if ( pToolProperty->m_bAppendSlash )
 	{
-		int len = strlen( buff );
+		size_t len = strlen( buff );
 		if ( len >= 1 && buff[len-1] != '\\' )
 		{
 			V_strncat( buff, "\\", sizeof( buff ) );
@@ -1027,7 +1027,7 @@ void CVCProjGenerator::SetGUID( const char *pOutputFilename )
 	V_memset( &ctx, 0, sizeof( ctx ) );
 	V_memset( digest, 0, sizeof( digest ) );
 	MD5Init( &ctx );
-	MD5Update( &ctx, (unsigned char *)szBasename, strlen( szBasename ) );
+	MD5Update( &ctx, (unsigned char *)szBasename, static_cast<unsigned int>(strlen( szBasename )) );
 	MD5Final( digest, &ctx );
 
 	char szMD5[64];
@@ -1116,7 +1116,7 @@ bool CVCProjGenerator::StartFile( const char *pFilename, bool bWarnIfAlreadyExis
 	// all files get serialized to xml output with mandatory surrounding quotes
 	if ( cleanFilename[0] == '\"' )
 	{
-		int len = strlen( cleanFilename );
+		size_t len = strlen( cleanFilename );
 		if ( len > 1 && cleanFilename[len-1] == '\"' )
 		{
 			memcpy( cleanFilename, cleanFilename+1, len - 2 );

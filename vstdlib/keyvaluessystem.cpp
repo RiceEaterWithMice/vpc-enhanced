@@ -408,7 +408,7 @@ HKeySymbol CKeyValuesSystem::GetSymbolForStringCaseSensitive( HKeySymbol &hCaseI
 
 		i++;
 
-		const int numStringBytes = strlen(name);
+		const int numStringBytes = static_cast<int>(strlen(name));
 		if (item->next == NULL)
 		{
 			if ( !bCreate )

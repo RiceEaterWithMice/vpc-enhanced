@@ -2436,7 +2436,7 @@ void CStdMemAlloc::SetCRTAllocFailed( size_t nSize )
 #ifdef COMPILER_GCC
 	_snprintf( buffer, sizeof( buffer ), "***** OUT OF MEMORY! attempted allocation size: %zu ****\n", nSize );
 #else
-	_snprintf( buffer, sizeof( buffer ), "***** OUT OF MEMORY! attempted allocation size: %u ****\n", nSize );
+	_snprintf( buffer, sizeof( buffer ), "***** OUT OF MEMORY! attempted allocation size: %zu ****\n", nSize );
 #endif // COMPILER_GCC
 
 	buffer[ sizeof(buffer) - 1 ] = '\0';

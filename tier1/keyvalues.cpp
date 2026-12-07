@@ -2788,7 +2788,8 @@ bool KeyValues::ReadAsBinaryPooledFormat( CUtlBuffer &buffer, IBaseFileSystem *p
 
 		case TYPE_PTR:
 			{
-				dat->m_pValue = (void*)buffer.GetUnsignedInt();
+				// The pooled format stores pointer values as 32-bit integers.
+				dat->m_pValue = reinterpret_cast<void*>(static_cast<uintp>(buffer.GetUnsignedInt()));
 				break;
 			}
 

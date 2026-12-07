@@ -189,4 +189,8 @@ endif()
 
 if(MSVC)
     set_property(TARGET vpc PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+    # The minidump handler installs a structured-exception translator.
+    # /EHa is required for MSVC to translate SEH exceptions through C++ handlers.
+    set_source_files_properties(tier0/minidump.cpp PROPERTIES COMPILE_OPTIONS "/EHa")
 endif()
