@@ -89,6 +89,7 @@ PROPERTYNAME( WIN32_2010_COMPILER, ShowIncludes )
 PROPERTYNAME( WIN32_2010_COMPILER, UndefineAllPreprocessorDefinitions )
 PROPERTYNAME( WIN32_2010_COMPILER, UndefinePreprocessorDefinitions )
 PROPERTYNAME( WIN32_2010_COMPILER, UseFullPaths )
+PROPERTYNAME( WIN32_2010_COMPILER, OmitDefaultLibraryName ) // Canonical key in win32_2010.def
 PROPERTYNAME( WIN32_2010_COMPILER, OmitDefaultLibraryNames )
 PROPERTYNAME( WIN32_2010_COMPILER, TrapIntegerDividesOptimization )
 PROPERTYNAME( WIN32_2010_COMPILER, PreschedulingOptimization )
