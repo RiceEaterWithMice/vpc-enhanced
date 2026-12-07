@@ -1,4 +1,4 @@
-//========= Copyright © 1996-2005, Valve Corporation, All rights reserved. ============//
+//========= Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ============//
 //
 // Purpose: 
 //
@@ -284,7 +284,7 @@ HKeySymbol CKeyValuesSystem::GetSymbolForString( const char *name, bool bCreate 
 	int hash = CaseInsensitiveHash(name, m_HashTable.Count());
 	int i = 0;
 	hash_item_t *item = &m_HashTable[hash];
-	const int numStringBytes = strlen(name);
+	const int numStringBytes = static_cast<int>(strlen(name));
 	while (1)
 	{
 		if (!stricmp(name, (char *)m_Strings.GetBase() + item->stringIndex ))

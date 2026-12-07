@@ -5,6 +5,7 @@
 //=====================================================================================//
 
 #include "vpc.h"
+#include <limits.h>
 
 #ifdef STEAM
 #include "tier1/utlintrusivelist.h"
@@ -262,7 +263,11 @@ bool Sys_LoadFileIntoBuffer( const char *pchFileIn, CUtlBuffer &buf, bool bText 
 	struct stat statBuf;
 	if ( stat( pchFileIn, &statBuf ) != 0 )
 		return false;
-	buf.EnsureCapacity( (int)(statBuf.st_size + 1) );
+	if ( statBuf.st_size < 0 || static_cast<uint64>(statBuf.st_size) >= static_cast<uint64>(INT_MAX) )
+		return false;
+
+	const size_t fileSize = static_cast<size_t>(statBuf.st_size);
+	buf.EnsureCapacity(static_cast<int>(fileSize + 1));
 	if ( !buf.IsValid() )
 		return false;
 
@@ -270,12 +275,12 @@ bool Sys_LoadFileIntoBuffer( const char *pchFileIn, CUtlBuffer &buf, bool bText 
 	if ( !fp )
 		return false;
 
-	char *pBuffer = (char*)buf.Base();
-	int nBytesRead = statBuf.st_size * fread( pBuffer, statBuf.st_size, 1, fp );
-	fclose( fp );
-	buf.SeekPut( CUtlBuffer::SEEK_HEAD, nBytesRead );
-	pBuffer[statBuf.st_size] = 0; // terminate buffer without changing put size
-	return nBytesRead == statBuf.st_size;
+	char *pBuffer = static_cast<char*>(buf.Base());
+	const size_t bytesRead = fread(pBuffer, 1, fileSize, fp);
+	fclose(fp);
+	buf.SeekPut(CUtlBuffer::SEEK_HEAD, static_cast<int>(bytesRead));
+	pBuffer[bytesRead] = 0; // terminate buffer without changing put size
+	return bytesRead == fileSize;
 }
 
 
@@ -419,8 +424,8 @@ bool Sys_ReplaceString( const char *pStream, const char *pSearch, const char *pR
 	char		*pOut   = pOutBuff;
 	int			len;
 	bool		bReplaced = false;
-	const int replaceLen = strlen( pReplace );
-	const int searchLen = strlen( pSearch );
+	const int replaceLen = static_cast<int>(strlen( pReplace ));
+	const int searchLen = static_cast<int>(strlen( pSearch ));
 
 	while ( 1 )
 	{
@@ -429,7 +434,7 @@ bool Sys_ReplaceString( const char *pStream, const char *pSearch, const char *pR
 		if ( !pFind )
 		{
 			/// end of string
-			len = strlen( pStart );
+			len = static_cast<int>(strlen( pStart ));
 			pFind = pStart + len;
 			memcpy( pOut, pStart, len );
 			pOut += len;

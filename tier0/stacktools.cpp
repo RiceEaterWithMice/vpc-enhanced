@@ -1,4 +1,4 @@
-//===== Copyright © 1996-2005, Valve Corporation, All rights reserved. ======//
+//===== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. ======//
 //
 // Purpose: 
 //
@@ -835,8 +835,15 @@ int CrawlStack_StackWalk64( CONTEXT *pExceptionContext, void **pReturnAddressesO
 
 	STACKFRAME64 sfFrame = { 0 }; //memset(&sfFrame, 0x0, sizeof(sfFrame));
 	sfFrame.AddrPC.Mode = sfFrame.AddrFrame.Mode = AddrModeFlat;
-	sfFrame.AddrPC.Offset = currentContext.Eip;	
+	#if defined(_M_X64) || defined(_M_AMD64)
+	sfFrame.AddrPC.Offset = currentContext.Rip;
+	sfFrame.AddrFrame.Offset = currentContext.Rbp;
+#elif defined(_M_IX86)
+	sfFrame.AddrPC.Offset = currentContext.Eip;
 	sfFrame.AddrFrame.Offset = currentContext.Ebp;
+#else
+#error Unsupported Windows architecture for stack walking.
+#endif
 
 	HANDLE hThread = GetCurrentThread();
 

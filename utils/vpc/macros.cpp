@@ -126,7 +126,7 @@ void CVPC::ResolveMacrosInStringInternal( char const *pString, char *pOutBuff, i
 	}
 	while ( !bDone );
 
-	int len = strlen( buffer1 );
+	int len = static_cast<int>(strlen( buffer1 ));
 	if ( outBuffSize < len )
 		len = outBuffSize;
 	memcpy( pOutBuff, buffer1, len );

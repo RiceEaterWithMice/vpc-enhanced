@@ -51,7 +51,7 @@ void CSplitString::Construct( const char *pString, const char **pSeparators, int
 		if ( pFirstSeparator )
 		{
 			// Split on this separator and continue on.
-			int separatorLen = strlen( pSeparators[iFirstSeparator] );
+			int separatorLen = static_cast<int>(strlen( pSeparators[iFirstSeparator] ));
 			if ( pFirstSeparator > pCurPos )
 			{
 				//////////////////////////////////////////////////////////////////////////
@@ -69,7 +69,7 @@ void CSplitString::Construct( const char *pString, const char **pSeparators, int
 		else
 		{
 			// Copy the rest of the string
-			if ( int nTokenLength = strlen( pCurPos ) )
+			if ( int nTokenLength = static_cast<int>(strlen( pCurPos )) )
 			{
 				//////////////////////////////////////////////////////////////////////////
 				// There's no need to cut this token, because there's no separator after it.

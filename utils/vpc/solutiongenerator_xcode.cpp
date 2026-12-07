@@ -12,7 +12,7 @@
 
 #include "tier0/memdbgon.h"
 
-#ifdef WIN32
+#if defined(_WIN32) || defined(WIN32)
 #include <direct.h>
 #define mkdir(dir, mode) _mkdir(dir)
 #define getcwd _getcwd
@@ -23,6 +23,7 @@ typedef unsigned __int8 uint8_t;
 typedef signed __int16 int16_t;
 #else
 #include <stdint.h>
+#include <sys/stat.h>
 #endif
 
 static const int k_nShellScriptPhasesPerAggregateTarget = 8;

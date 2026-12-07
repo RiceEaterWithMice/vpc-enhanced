@@ -1,4 +1,4 @@
-//====== Copyright © 1996-2005, Valve Corporation, All rights reserved. =======
+//====== Copyright Â© 1996-2005, Valve Corporation, All rights reserved. =======
 //
 // Purpose: 
 //
@@ -7,6 +7,10 @@
 #include "vpc.h"
 #include "dependencies.h"
 #include "tier1/checksum_md5.h"
+
+#if defined(_WIN32)
+#include <io.h>
+#endif
 
 #if defined( _WIN32 )
 #include <windows.h>
@@ -337,8 +341,8 @@ public:
 				V_strncpy( szWildcardPath, szFullPath, sizeof( szWildcardPath ) );
 				V_StripFilename( szWildcardPath );
 
-				struct _finddata32_t data;
-				intptr_t handle = _findfirst32( szFullPath, &data );
+				struct _finddata_t data;
+				intptr_t handle = _findfirst( szFullPath, &data );
 				if ( handle != -1L )
 				{
 					do 
@@ -354,7 +358,7 @@ public:
 								++numSolutionItems;
 							}
 						}
-					} while ( _findnext32( handle, &data ) == 0 );
+					} while ( _findnext( handle, &data ) == 0 );
 
 					_findclose( handle );
 				}

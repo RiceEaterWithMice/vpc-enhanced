@@ -1,4 +1,4 @@
-//======= Copyright © 2005, , Valve Corporation, All rights reserved. =========
+//======= Copyright Â© 2005, , Valve Corporation, All rights reserved. =========
 //
 // Purpose: Variant Pearson Hash general purpose hashing algorithm described
 //			by Cargill in C++ Report 1994.  Generates a 16-bit result.
@@ -356,7 +356,7 @@ uint32 MurmurHash2( const void * key, int len, uint32 seed )
 #define TOLOWERU( c ) ( ( uint32 ) ( ( ( (c) >= 'A' ) && ( (c) <= 'Z' ) )? (c) + 32 : (c) ) )
 uint32 MurmurHash2LowerCase( char const *pString, uint32 nSeed )
 {
-	size_t nLen = strlen( pString );
+	int nLen = static_cast<int>(strlen( pString ));
 	char *p = ( char * ) stackalloc( nLen + 1 );
 	for( size_t i = 0; i < nLen ; i++ )
 	{

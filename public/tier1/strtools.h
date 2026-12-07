@@ -22,6 +22,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <cmath>
 
 
 // 3d memcpy. Copy (up-to) 3 dimensional data with arbitrary source and destination
@@ -503,7 +504,7 @@ bool V_GenerateUniqueName( char *name, int memsize, const char *prefix, const Na
 		return true;
 	}
 
-	int newlen = prefixLength + ( int )log10( ( float )i ) + 1;
+	int newlen = prefixLength + static_cast<int>(std::log10(static_cast<float>(i))) + 1;
 	if ( newlen + 1 > memsize )
 	{
 		V_strncpy( name, prefix, memsize );

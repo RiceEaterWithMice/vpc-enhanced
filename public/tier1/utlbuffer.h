@@ -940,10 +940,10 @@ inline void *CUtlBuffer::GetPtr( )
 {
 	void *p;
 	// LEGACY WARNING: in text mode, PutPtr writes 32 bit pointers in hex, while GetPtr reads 32 or 64 bit pointers in decimal
-#ifndef X64BITS
-	p = ( void* )GetUnsignedInt();
+#if defined(X64BITS) || defined(PLATFORM_64BITS)
+	p = reinterpret_cast<void*>(static_cast<uintp>(GetInt64()));
 #else
-	p = ( void* )GetInt64();
+	p = reinterpret_cast<void*>(static_cast<uintp>(GetUnsignedInt()));
 #endif
 	return p;
 }

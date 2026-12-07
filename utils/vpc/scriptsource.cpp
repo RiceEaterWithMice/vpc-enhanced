@@ -543,7 +543,7 @@ bool CScript::ParsePropertyValue( const char *pBaseString, char *pOutBuff, int o
 
 			g_pVPC->ResolveMacrosInString( buffer2, buffer1, sizeof( buffer1 ) );
 
-			len = strlen( buffer1 );
+			len = static_cast<int>(strlen( buffer1 ));
 			if ( remaining < len )
 				len = remaining;
 

@@ -67,7 +67,7 @@
 #define	FUNC_FUNCTOR_CALL_ARGS_0			
 #define	FUNC_TEMPLATE_FUNC_PARAMS_0			
 #define	FUNC_BASE_TEMPLATE_FUNC_PARAMS_0	
-#define	FUNC_VALIDATION_STRING_0			V_snprintf( pString, nBufLen, "method( void )" );
+#define	FUNC_VALIDATION_STRING_0			V_snprintf( pString, static_cast<int>(nBufLen), "method( void )" );
 #define FUNC_SEPARATOR_0
 
 #define	FUNC_SOLO_TEMPLATE_ARG_PARAMS_1		typename ARG_TYPE_1
