@@ -1,0 +1,33 @@
+name: CMake build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64 / MSVC
+            os: windows-latest
+            configure: cmake -S . -B build -A x64 -DVPC_WARNINGS_AS_ERRORS=ON
+            build: cmake --build build --config Release --parallel
+          - name: Ubuntu / GCC
+            os: ubuntu-latest
+            configure: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVPC_WARNINGS_AS_ERRORS=ON
+            build: cmake --build build --parallel
+          - name: macOS / AppleClang
+            os: macos-latest
+            configure: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVPC_WARNINGS_AS_ERRORS=ON
+            build: cmake --build build --parallel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: ${{ matrix.configure }}
+      - name: Build
+        run: ${{ matrix.build }}

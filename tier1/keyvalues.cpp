@@ -21,6 +21,7 @@
 
 #include <color.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <ctype.h>
 #include "tier1/convar.h"
 #include "tier0/dbg.h"
@@ -745,7 +746,7 @@ void KeyValues::WriteConvertedString( IBaseFileSystem *filesystem, FileHandle_t 
 		j++;
 	}		
 
-	INTERNALWRITE(convertedString, strlen(convertedString));
+	INTERNALWRITE(convertedString, static_cast<int>(strlen(convertedString)));
 }
 
 
@@ -1625,7 +1626,7 @@ void KeyValues::SetWString( const char *keyName, const wchar_t *value )
 		}
 
 		// allocate memory for the new value and copy it in
-		int len = wcslen( value );
+		int len = static_cast<int>(wcslen( value ));
 		dat->m_wsValue = new wchar_t[len + 1];
 		V_memcpy( dat->m_wsValue, value, (len+1) * sizeof(wchar_t) );
 
@@ -1874,7 +1875,7 @@ KeyValues *KeyValues::MakeCopy( void ) const
 		{
 			if ( m_wsValue )
 			{
-				int len = wcslen( m_wsValue );
+				int len = static_cast<int>(wcslen( m_wsValue ));
 				newKeyValue->m_wsValue = new wchar_t[len+1];
 				V_memcpy( newKeyValue->m_wsValue, m_wsValue, (len+1)*sizeof(wchar_t));
 			}
@@ -2551,7 +2552,11 @@ bool KeyValues::WriteAsBinary( CUtlBuffer &buffer ) const
 			}
 		case TYPE_PTR:
 			{
-				buffer.PutUnsignedInt( (int)dat->m_pValue );
+				#if defined(PLATFORM_64BITS) || defined(X64BITS)
+				buffer.PutInt64(static_cast<int64>(reinterpret_cast<intp>(dat->m_pValue)));
+#else
+				buffer.PutUnsignedInt(static_cast<uint>(reinterpret_cast<uintp>(dat->m_pValue)));
+#endif
 				break;
 			}
 
@@ -2656,7 +2661,11 @@ bool KeyValues::ReadAsBinary( CUtlBuffer &buffer )
 			}
 		case TYPE_PTR:
 			{
-				dat->m_pValue = (void*)buffer.GetUnsignedInt();
+				#if defined(PLATFORM_64BITS) || defined(X64BITS)
+				dat->m_pValue = reinterpret_cast<void*>(static_cast<intp>(buffer.GetInt64()));
+#else
+				dat->m_pValue = reinterpret_cast<void*>(static_cast<uintp>(buffer.GetUnsignedInt()));
+#endif
 				break;
 			}
 
@@ -2837,13 +2846,15 @@ bool KeyValues::ReadAsBinaryPooledFormat( CUtlBuffer &buffer, IBaseFileSystem *p
 void *KeyValues::operator new( size_t iAllocSize )
 {
 	MEM_ALLOC_CREDIT();
-	return KeyValuesSystem()->AllocKeyValuesMemory(iAllocSize);
+	Assert(iAllocSize <= static_cast<size_t>(INT_MAX));
+	return KeyValuesSystem()->AllocKeyValuesMemory(static_cast<int>(iAllocSize));
 }
 
 void *KeyValues::operator new( size_t iAllocSize, int nBlockUse, const char *pFileName, int nLine )
 {
 	MemAlloc_PushAllocDbgInfo( pFileName, nLine );
-	void *p = KeyValuesSystem()->AllocKeyValuesMemory(iAllocSize);
+	Assert(iAllocSize <= static_cast<size_t>(INT_MAX));
+	void *p = KeyValuesSystem()->AllocKeyValuesMemory(static_cast<int>(iAllocSize));
 	MemAlloc_PopAllocDbgInfo();
 	return p;
 }
@@ -3174,7 +3185,7 @@ KeyValues * KeyValues::FromString( char const *szName, char const *szStringVal, 
 			szStringVal = szVarName + 1;
 			break;
 		}
-		V_strncpy( chName, szVarName, MIN( sizeof( chName ), szEnd - szVarName + 1 ) );
+		V_strncpy( chName, szVarName, static_cast<int>(MIN(sizeof(chName), static_cast<size_t>(szEnd - szVarName + 1))) );
 		szVarName = chName;
 		szStringVal = szEnd;
 
@@ -3191,7 +3202,7 @@ KeyValues * KeyValues::FromString( char const *szName, char const *szStringVal, 
 			kv->SetString( szVarName, "" );
 			break;
 		}
-		V_strncpy( chValue, szVarValue, MIN( sizeof( chValue ), szEnd - szVarValue + 1 ) );
+		V_strncpy( chValue, szVarValue, static_cast<int>(MIN(sizeof(chValue), static_cast<size_t>(szEnd - szVarValue + 1))) );
 		szVarValue = chValue;
 		szStringVal = szEnd;
 

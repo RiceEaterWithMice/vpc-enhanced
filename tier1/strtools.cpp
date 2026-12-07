@@ -141,7 +141,7 @@ int	_V_strlen(const char *str)
 	if ( !str )
 		return 0;
 #endif
-	return strlen( str );
+	return static_cast<int>(strlen( str ));
 }
 
 void _V_strcpy (char *dest, const char *src)
@@ -155,7 +155,7 @@ void _V_strcpy (char *dest, const char *src)
 
 int	_V_wcslen(const wchar_t *pwch)
 {
-	return wcslen( pwch );
+	return static_cast<int>(wcslen( pwch ));
 }
 
 char *_V_strrchr(const char *s, char c)
@@ -379,7 +379,7 @@ int V_strncmp (const char *s1, const char *s2, int count)
 char *V_strnlwr(char *s, size_t count)
 {
 	Assert( count >= 0 );
-	AssertValidStringPtr( s, count );
+	AssertValidStringPtr( s, static_cast<int>(count) );
 
 	char* pRet = s;
 	if ( !s || !count )
@@ -1802,7 +1802,7 @@ bool V_RemoveDotSlashes( char *pFilename, char separator )
 	*pOut = 0;
 
 	// Get rid of a trailing "/." (needless).
-	int len = strlen( pFilename );
+	int len = static_cast<int>(strlen( pFilename ));
 	if ( len > 2 && pFilename[len-1] == '.' && PATHSEPARATOR( pFilename[len-2] ) )
 	{
 		pFilename[len-2] = 0;
@@ -2010,7 +2010,7 @@ bool V_IsAbsolutePath( const char *pStr )
 //-----------------------------------------------------------------------------
 void V_FixupPathName( char *pOut, size_t nOutLen, const char *pPath )
 {
-	V_strncpy( pOut, pPath, nOutLen );
+	V_strncpy( pOut, pPath, static_cast<int>(nOutLen) );
 	V_FixSlashes( pOut );
 	V_RemoveDotSlashes( pOut );
 	V_FixDoubleSlashes( pOut );
@@ -2055,8 +2055,8 @@ bool V_StrSubst(
 	bool bCaseSensitive
 	)
 {
-	int replaceFromLen = strlen( pMatch );
-	int replaceToLen = strlen( pReplaceWith );
+	int replaceFromLen = static_cast<int>(strlen( pMatch ));
+	int replaceToLen = static_cast<int>(strlen( pReplaceWith ));
 
 	const char *pInStart = pIn;
 	char *pOutPos = pOut;
@@ -2078,7 +2078,7 @@ bool V_StrSubst(
 			if ( copyLen > nRemainingOut-1 )
 				return false;
 
-			pOutPos += strlen( pOutPos );
+			pOutPos += static_cast<int>(strlen( pOutPos ));
 			nRemainingOut = outLen - (pOutPos - pOut);
 
 			// Now add the replacement string.
@@ -2091,7 +2091,7 @@ bool V_StrSubst(
 		else
 		{
 			// We're at the end of pIn. Copy whatever remains and get out.
-			int copyLen = strlen( pInStart );
+			int copyLen = static_cast<int>(strlen( pInStart ));
 			V_strncpy( pOutPos, pInStart, nRemainingOut );
 			return ( copyLen <= nRemainingOut-1 );
 		}
@@ -2103,9 +2103,9 @@ char* AllocString( const char *pStr, int nMaxChars )
 {
 	int allocLen;
 	if ( nMaxChars == -1 )
-		allocLen = strlen( pStr ) + 1;
+		allocLen = static_cast<int>(strlen( pStr )) + 1;
 	else
-		allocLen = MIN( (int)strlen(pStr), nMaxChars ) + 1;
+		allocLen = MIN( static_cast<int>(strlen(pStr)), nMaxChars ) + 1;
 
 	char *pOut = new char[allocLen];
 	V_strncpy( pOut, pStr, allocLen );
@@ -2136,7 +2136,7 @@ void V_SplitString2( const char *pString, const char **pSeparators, int nSeparat
 		if ( pFirstSeparator )
 		{
 			// Split on this separator and continue on.
-			int separatorLen = strlen( pSeparators[iFirstSeparator] );
+			int separatorLen = static_cast<int>(strlen( pSeparators[iFirstSeparator] ));
 			if ( pFirstSeparator > pCurPos )
 			{
 				outStrings.AddToTail( AllocString( pCurPos, pFirstSeparator-pCurPos ) );
@@ -2147,7 +2147,7 @@ void V_SplitString2( const char *pString, const char **pSeparators, int nSeparat
 		else
 		{
 			// Copy the rest of the string
-			if ( strlen( pCurPos ) )
+			if ( *pCurPos )
 			{
 				outStrings.AddToTail( AllocString( pCurPos, -1 ) );
 			}
@@ -2195,7 +2195,7 @@ void V_StrSlice( const char *pStr, int firstChar, int lastCharNonInclusive, char
 	if ( outSize == 0 )
 		return;
 	
-	int length = strlen( pStr );
+	int length = static_cast<int>(strlen( pStr ));
 
 	// Fixup the string indices.
 	if ( firstChar < 0 )
@@ -2253,14 +2253,14 @@ void V_StrLeft( const char *pStr, int nChars, char *pOut, int outSize )
 
 void V_StrRight( const char *pStr, int nChars, char *pOut, int outSize )
 {
-	int len = strlen( pStr );
+	int len = static_cast<int>(strlen( pStr ));
 	if ( nChars >= len )
 	{
 		V_strncpy( pOut, pStr, outSize );
 	}
 	else
 	{
-		V_StrSlice( pStr, -nChars, strlen( pStr ), pOut, outSize );
+		V_StrSlice( pStr, -nChars, static_cast<int>(strlen( pStr )), pOut, outSize );
 	}
 }
 

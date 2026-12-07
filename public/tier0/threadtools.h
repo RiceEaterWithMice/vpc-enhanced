@@ -12,6 +12,10 @@
 #include <limits.h>
 
 #include "tier0/platform.h"
+
+#include <cstdint>
+#include <cstring>
+#include <type_traits>
 #include "tier0/dbg.h"
 
 #if defined( POSIX ) && !defined( _PS3 ) && !defined( _X360 )
@@ -433,7 +437,7 @@ DLL_IMPORT __thread int g_nThreadID;
 #endif
 #endif
 
-#if defined(WIN32) || defined(OSX)
+#if defined(_WIN32) || defined(WIN32) || defined(OSX)
 #ifndef __AFXTLS_H__ // not compatible with some Windows headers
 
 #define CTHREADLOCALINT GenericThreadLocals::CThreadLocalInt<int>
@@ -484,23 +488,21 @@ private:
 
 		T Get() const
 		{
-#ifdef PLATFORM_64BITS
-			void *pData = CThreadLocalBase::Get();
-			return *reinterpret_cast<T*>( &pData );
-#else
-			return reinterpret_cast<T>( CThreadLocalBase::Get() );
-#endif
+static_assert(std::is_trivially_copyable_v<T>, "Thread-local values must be trivially copyable");
+			static_assert(sizeof(T) <= sizeof(std::uintptr_t), "Thread-local value is larger than a pointer");
+			const std::uintptr_t raw = reinterpret_cast<std::uintptr_t>(CThreadLocalBase::Get());
+			T value{};
+			std::memcpy(&value, &raw, sizeof(T));
+			return value;
 		}
 
 		void Set(T val)
 		{
-#ifdef PLATFORM_64BITS
-			void* pData = 0;
-			*reinterpret_cast<T*>( &pData ) = val;
-			CThreadLocalBase::Set( pData );
-#else
-			CThreadLocalBase::Set( reinterpret_cast<void *>(val) );
-#endif
+static_assert(std::is_trivially_copyable_v<T>, "Thread-local values must be trivially copyable");
+			static_assert(sizeof(T) <= sizeof(std::uintptr_t), "Thread-local value is larger than a pointer");
+			std::uintptr_t raw = 0;
+			std::memcpy(&raw, &val, sizeof(T));
+			CThreadLocalBase::Set(reinterpret_cast<void*>(raw));
 		}
 	};
 

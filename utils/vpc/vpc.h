@@ -37,7 +37,7 @@
 
 DECLARE_LOGGING_CHANNEL( LOG_VPC );
 
-#if defined( WIN32 )
+#if defined( _WIN32 ) || defined( WIN32 )
 #include <io.h>
 #endif // WIN32
 

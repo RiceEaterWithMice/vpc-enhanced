@@ -282,19 +282,25 @@ VSTRTOOLS_INTERFACE int V_UTF8ToUCS2( const char *pUTF8, int cubSrcInBytes, ucs2
 //-----------------------------------------------------------------------------
 VSTRTOOLS_INTERFACE void * V_UTF8_strncpy( char *pDest, const char *pSrc, size_t nMaxBytes )
 {
+  if ( nMaxBytes == 0 )
+    return pDest;
+
   strncpy( pDest, pSrc, nMaxBytes );
 
   // http://en.wikipedia.org/wiki/UTF-8
-  int end = nMaxBytes-1;
+  size_t end = nMaxBytes-1;
   pDest[end] = 0;
 
-  int nBytesSeen = 0, nBytesExpected = 0;
+  size_t nBytesSeen = 0;
+  int nBytesExpected = 0;
   // walk backwards, ignoring nulls
-  while ( pDest[end] == 0 )
+  while ( end > 0 && pDest[end] == 0 )
     --end;
+  if ( pDest[end] == 0 )
+    return pDest;
   
   // found a non-null - see if it's part of a multi-byte sequence
-  while ( ( pDest[end] & 0x80 ) && !( pDest[end] & 0x40 ) )
+  while ( end > 0 && ( pDest[end] & 0x80 ) && !( pDest[end] & 0x40 ) )
   {
     nBytesSeen++;
     --end;

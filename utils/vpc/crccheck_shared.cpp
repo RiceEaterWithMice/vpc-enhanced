@@ -254,7 +254,7 @@ int Sys_LoadTextFileWithIncludes( const char* filename, char** bufferptr, bool b
 
 			// Need to insert actual files to make sure crc changes if disk-matched files match
 			if ( bInsertFileMacroExpansion )
-				PerformFileSubstitions( ln, sizeof(lineBuffer) - (ln-lineBuffer) );
+				PerformFileSubstitions( ln, static_cast<int>(sizeof(lineBuffer) - (ln-lineBuffer)) );
 
 			if ( memcmp( ln, "#include", 8 ) == 0 )
 			{

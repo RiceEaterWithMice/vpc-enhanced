@@ -8,6 +8,8 @@
 #ifndef BASETYPES_H
 #define BASETYPES_H
 
+#include <cmath>
+
 #ifdef COMPILER_MSVC
 #pragma once
 #endif
@@ -403,12 +405,12 @@ extern "C"
 // NOTE:  Is there a perf issue with double<->float conversion?
 inline float FloatMakePositive( vec_t f )
 {
-	return fabsf( f );
+	return std::fabs( f );
 }
 #else
 inline float FloatMakePositive( vec_t f )
 {
-	return fabsf(f); // was since 2002: BitsToFloat( FloatBits(f) & 0x7FFFFFFF ); fixed in 2010
+	return std::fabs(f); // was since 2002: BitsToFloat( FloatBits(f) & 0x7FFFFFFF ); fixed in 2010
 }
 #endif
 
@@ -427,7 +429,7 @@ inline float FloatNegate( vec_t f )
 
 inline float FloatMakeNegative( vec_t f )
 {
-	return -fabsf( f );// was since 2002: BitsToFloat( FloatBits(f) | 0x80000000 ); fixed in 2010
+	return -std::fabs( f );// was since 2002: BitsToFloat( FloatBits(f) | 0x80000000 ); fixed in 2010
 }
 
 
