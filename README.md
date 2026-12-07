@@ -60,9 +60,9 @@ CMake is the recommended cross-platform build entry point.
 The Windows generator supports these project formats:
 
 | Selector | Generated project | Solution format | MSVC toolset |
-| --- | --- | --- |
-| `/2005` | Legacy `.vcproj` | 9.00 |
-| `/2008` | Legacy `.vcproj` | 10.00 |
+| --- | --- | --- | --- |
+| `/2005` | Legacy `.vcproj` | 9.00 | — |
+| `/2008` | Legacy `.vcproj` | 10.00 | — |
 | `/2010` | MSBuild `.vcxproj` | 11.00 | `v100` |
 | `/2012` | MSBuild `.vcxproj` | 12.00 | `v110` |
 | `/2013` | MSBuild `.vcxproj` | 12.00 | `v120` |
