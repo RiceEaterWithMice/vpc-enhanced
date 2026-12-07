@@ -322,7 +322,7 @@ void LMDReportInvalidBlock( DbgMemHeader_t *pHeader, const char *pszMessage )
 	char szMsg[256];
 	if ( pHeader )
 	{
-		sprintf( szMsg, "HEAP IS CORRUPT: %s (block %p, %zu bytes)\n", pszMessage, (size_t)( ((byte*) pHeader) + sizeof( DbgMemHeader_t ) ), pHeader->nLogicalSize );
+		sprintf( szMsg, "HEAP IS CORRUPT: %s (block %p, %zu bytes)\n", pszMessage, (void *)( ((byte*) pHeader) + sizeof( DbgMemHeader_t ) ), pHeader->nLogicalSize );
 	}
 	else
 	{
