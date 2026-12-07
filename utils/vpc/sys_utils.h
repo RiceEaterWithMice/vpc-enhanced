@@ -121,7 +121,7 @@ bool	Sys_Touch( const char *filename );
 bool	Sys_FileInfo( const char *pFilename, int64 &nFileSize, int64 &nModifyTime );
 
 bool	Sys_StringToBool( const char *pString );
-bool	Sys_ReplaceString( const char *pStream, const char *pSearch, const char *pReplace, char *pOutBuff, int outBuffSize );
+bool	Sys_ReplaceString( const char *pStream, const char *pSearch, const char *pReplace, char *pOutBuff, int outBuffSize, bool *pOutBufferTooSmall = NULL );
 bool	Sys_StringPatternMatch( char const *pSrcPattern, char const *pString );
 
 bool	Sys_EvaluateEnvironmentExpression( const char *pExpression, const char *pDefault, char *pOutBuff, int nOutBuffSize );

@@ -417,57 +417,79 @@ bool Sys_StringToBool( const char *pString )
 	return false;
 }
 
-bool Sys_ReplaceString( const char *pStream, const char *pSearch, const char *pReplace, char *pOutBuff, int outBuffSize )
+bool Sys_ReplaceString( const char *pStream, const char *pSearch, const char *pReplace, char *pOutBuff, int outBuffSize, bool *pOutBufferTooSmall )
 {
-	const char	*pFind;
-	const char	*pStart = pStream;
-	char		*pOut   = pOutBuff;
-	int			len;
-	bool		bReplaced = false;
-	const int replaceLen = static_cast<int>(strlen( pReplace ));
-	const int searchLen = static_cast<int>(strlen( pSearch ));
+	if ( pOutBufferTooSmall )
+		*pOutBufferTooSmall = false;
 
-	while ( 1 )
+	if ( !pOutBuff || outBuffSize <= 0 )
 	{
-		// find sub string
-		pFind = V_stristr( pStart, pSearch );
-		if ( !pFind )
-		{
-			/// end of string
-			len = static_cast<int>(strlen( pStart ));
-			pFind = pStart + len;
-			memcpy( pOut, pStart, len );
-			pOut += len;
-			break;
-		}
-		else
-		{
-			bReplaced = true;
-		}
-
-		// copy up to sub string
-		len = pFind - pStart;
-		memcpy( pOut, pStart, len );
-		pOut += len;
-
-		// substitute new string
-		len = replaceLen;
-		memcpy( pOut, pReplace, len );
-		pOut += len;
-
-		// advance past sub string
-		pStart = pFind + searchLen;
+		if ( pOutBufferTooSmall )
+			*pOutBufferTooSmall = true;
+		return false;
 	}
 
-	*pOut = '\0';
+	pOutBuff[0] = '\0';
+	if ( !pStream || !pSearch || !pReplace )
+		return false;
+
+	const size_t searchLen = strlen( pSearch );
+	const size_t replaceLen = strlen( pReplace );
+	char *pOut = pOutBuff;
+	size_t remaining = static_cast<size_t>( outBuffSize - 1 );
+	bool bReplaced = false;
+
+	auto AppendOutput = [&]( const char *pSource, size_t length )
+	{
+		if ( length > remaining )
+		{
+			if ( pOutBufferTooSmall )
+				*pOutBufferTooSmall = true;
+			*pOut = '\0';
+			return false;
+		}
+
+		if ( length )
+			memcpy( pOut, pSource, length );
+		pOut += length;
+		remaining -= length;
+		*pOut = '\0';
+		return true;
+	};
+
+	// An empty search string cannot make progress; copy the input unchanged.
+	if ( searchLen == 0 )
+	{
+		AppendOutput( pStream, strlen( pStream ) );
+		return false;
+	}
+
+	const char *pStart = pStream;
+	for ( ;; )
+	{
+		const char *pFind = V_stristr( pStart, pSearch );
+		if ( !pFind )
+		{
+			if ( !AppendOutput( pStart, strlen( pStart ) ) )
+				return bReplaced;
+			break;
+		}
+
+		bReplaced = true;
+		const size_t prefixLength = static_cast<size_t>( pFind - pStart );
+		if ( !AppendOutput( pStart, prefixLength ) ||
+			!AppendOutput( pReplace, replaceLen ) )
+		{
+			return bReplaced;
+		}
+
+		// Advance past the occurrence that was replaced.
+		pStart = pFind + searchLen;
+	}
 
 	return bReplaced;
 }
 
-//--------------------------------------------------------------------------------
-// string match with wildcards.
-// '?' = match any char
-//--------------------------------------------------------------------------------
 bool Sys_StringPatternMatch( char const *pSrcPattern, char const *pString )
 {
 	for (;;)

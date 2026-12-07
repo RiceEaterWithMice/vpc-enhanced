@@ -77,14 +77,31 @@ void CVPC::ResolveMacrosInStringInternal( char const *pString, char *pOutBuff, i
 	char	macroName[MAX_SYSTOKENCHARS];
 	char	buffer1[MAX_SYSTOKENCHARS];
 	char	buffer2[MAX_SYSTOKENCHARS];
-	buffer2[0] = '\0';
-	int		i;
+
+	if ( !pOutBuff || outBuffSize <= 0 )
+		return;
+
+	pOutBuff[0] = '\0';
+	if ( !pString )
+	{
+		g_pVPC->VPCError( "Cannot resolve macros in a null string." );
+		return;
+	}
+
+	const size_t inputLength = strlen( pString );
+	if ( inputLength >= sizeof( buffer1 ) )
+	{
+		g_pVPC->VPCError( "Macro input exceeds the %d-character token limit.", static_cast<int>( sizeof( buffer1 ) - 1 ) );
+		return;
+	}
+
+	memcpy( buffer1, pString, inputLength + 1 );
+	int i;
 
 	// ensure a "greedy" match by sorting longest to shortest
 	m_Macros.Sort( SortMacrosByNameLength );
 
 	// iterate and resolve user macros until all macros resolved
-	strcpy( buffer1, pString );
 	bool bDone;
 	do
 	{
@@ -92,7 +109,16 @@ void CVPC::ResolveMacrosInStringInternal( char const *pString, char *pOutBuff, i
 		bool bDoReplace = true;
 		for ( i=0; i<m_Macros.Count(); i++ )
 		{
-			sprintf( macroName, "$%s", m_Macros[i].name.String() );
+			const char *pMacroToken = m_Macros[i].name.String();
+			const size_t macroTokenLength = strlen( pMacroToken );
+			if ( macroTokenLength >= sizeof( macroName ) - 1 )
+			{
+				g_pVPC->VPCError( "Macro name exceeds the %d-character token limit.", static_cast<int>( sizeof( macroName ) - 2 ) );
+				return;
+			}
+
+			macroName[0] = '$';
+			memcpy( macroName + 1, pMacroToken, macroTokenLength + 1 );
 			const char *pFound = V_stristr( buffer1, macroName );
 			if ( pFound && bStringIsConditional )
 			{
@@ -117,20 +143,40 @@ void CVPC::ResolveMacrosInStringInternal( char const *pString, char *pOutBuff, i
 				( isalnum( pFound[strlen(macroName)] ) || pFound[strlen(macroName)] == '_' ) )
 				g_pVPC->VPCWarning( "Replacing macro %s with its value (%s) in conditional %s\n", macroName, m_Macros[i].value.Length() ? m_Macros[i].value.String() : "null" , pFound );
 
-			if ( bDoReplace && Sys_ReplaceString( buffer1, macroName, m_Macros[i].value.String(), buffer2, sizeof( buffer2 ) ) )
+			if ( !bDoReplace )
+				continue;
+
+			bool bReplacementBufferTooSmall = false;
+			const bool bReplaced = Sys_ReplaceString(
+				buffer1, macroName, m_Macros[i].value.String(), buffer2,
+				sizeof( buffer2 ), &bReplacementBufferTooSmall );
+			if ( bReplacementBufferTooSmall )
 			{
-				bDone = false;
+				g_pVPC->VPCError( "Expansion of macro %s exceeds the %d-character token limit.",
+					macroName, static_cast<int>( sizeof( buffer2 ) - 1 ) );
+				return;
 			}
-			strcpy( buffer1, buffer2 );
+
+			if ( bReplaced )
+				bDone = false;
+
+			const size_t replacementLength = strlen( buffer2 );
+			memcpy( buffer1, buffer2, replacementLength + 1 );
 		}
 	}
 	while ( !bDone );
 
-	int len = static_cast<int>(strlen( buffer1 ));
-	if ( outBuffSize < len )
-		len = outBuffSize;
-	memcpy( pOutBuff, buffer1, len );
-	pOutBuff[len] = '\0';
+	const size_t outputLength = strlen( buffer1 );
+	const size_t outputCapacity = static_cast<size_t>( outBuffSize - 1 );
+	const size_t copyLength = MIN( outputLength, outputCapacity );
+	if ( outputLength > outputCapacity )
+	{
+		g_pVPC->VPCError( "Resolved macro string exceeds the %d-character output buffer limit.",
+			static_cast<int>( outputCapacity ) );
+	}
+
+	memcpy( pOutBuff, buffer1, copyLength );
+	pOutBuff[copyLength] = '\0';
 }
 
 void CVPC::ResolveMacrosInString( char const *pString, char *pOutBuff, int outBuffSize )
