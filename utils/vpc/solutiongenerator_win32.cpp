@@ -55,7 +55,13 @@ public:
 		if ( !fp )
 			g_pVPC->VPCError( "Can't open %s for writing.", pSolutionFilename );
 
-		if (g_pVPC->Is2022())
+		if ( g_pVPC->Is2026() )
+		{
+			// Visual Studio 2026 continues to use the established 12.00 solution format.
+			fprintf( fp, "\xef\xbb\xbf\nMicrosoft Visual Studio Solution File, Format Version 12.00\n" );
+			fprintf( fp, "# Visual Studio 2026\n" );
+		}
+		else if (g_pVPC->Is2022())
 		{
 			fprintf( fp, "\xef\xbb\xbf\nMicrosoft Visual Studio Solution File, Format Version 12.00\n" ); // anddddd still on 12
 			fprintf( fp, "# Visual Studio 2022\n" );

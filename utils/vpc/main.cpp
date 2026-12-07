@@ -546,6 +546,8 @@ void CVPC::SpewUsage( void )
 			Log_Msg( LOG_VPC, "[/testmode]:   Override output .vcproj file to be named 'test.vcproj'\n" );
 
 			Log_Msg( LOG_VPC, "[/mirror]:     <path> - Mirror output files to specified path. Used for A:B testing.\n" );
+			Log_Msg( LOG_VPC, "[/2026]:       Generate projects and solutions for Visual Studio 2026\n" );
+			Log_Msg( LOG_VPC, "[/2025]:       Alias for Visual Studio 2026 (released in 2025)\n" );
 			Log_Msg( LOG_VPC, "[/2022]:       Generate projects and solutions for Visual Studio 2022 [default]\n");
 			Log_Msg( LOG_VPC, "[/2019]:       Generate projects and solutions for Visual Studio 2019\n" );
 			Log_Msg( LOG_VPC, "[/2015]:       Generate projects and solutions for Visual Studio 2015\n" );
@@ -896,6 +898,13 @@ void CVPC::HandleSingleCommandLineArg( const char *pArg )
 			m_eVSVersion = k_EVSVersion_2019;
 			m_ExtraOptionsCRCString += pArgName;
 		}	
+		else if ( !V_stricmp( pArgName, "2026" ) || !V_stricmp( pArgName, "2025" ) )
+		{
+			// Visual Studio 2026 was released in November 2025. Accept /2025 as a
+			// release-year alias, but keep the generated project identity canonical.
+			m_eVSVersion = k_EVSVersion_2026;
+			m_ExtraOptionsCRCString += "2026";
+		}
 		else if ( !V_stricmp( pArgName, "2022" ) )
 		{
 			m_eVSVersion = k_EVSVersion_2022;
@@ -1593,6 +1602,13 @@ void CVPC::SetMacrosAndConditionals()
 			SetConditional("VS2013", true);
 			m_bUseVS2010FileFormat = true;
 			break;
+		case k_EVSVersion_2026:
+			m_ExtraOptionsCRCString += "VS2026";
+			SetConditional( "VS2026", true );
+			// Keep legacy project-script conditions that are still shared by newer toolsets.
+			SetConditional( "VS2013", true );
+			m_bUseVS2010FileFormat = true;
+			break;
 		case k_EVSVersion_2019:
 			m_ExtraOptionsCRCString += "VS2019";
 			SetConditional("VS2019", true);
@@ -1625,6 +1641,11 @@ void CVPC::SetMacrosAndConditionals()
 		case k_EVSVersion_2008:
 			m_ExtraOptionsCRCString += "VS2008";
 			SetConditional( "VS2005", true );			// use 2005 defines
+			m_bUseVS2010FileFormat = false;
+			break;
+		case k_EVSVersion_2005:
+			m_ExtraOptionsCRCString += "VS2005";
+			SetConditional( "VS2005", true );
 			m_bUseVS2010FileFormat = false;
 			break;
 		}
@@ -1948,7 +1969,9 @@ void CVPC::SetupGenerators()
 	{
 		// spew what we are generating
 		const char *pchLogLine = "Generating for Visual Studio 2005.\n";
-		if ( m_eVSVersion == k_EVSVersion_2022 )
+		if ( m_eVSVersion == k_EVSVersion_2026 )
+			pchLogLine = "Generating for Visual Studio 2026.\n";
+		else if ( m_eVSVersion == k_EVSVersion_2022 )
 			pchLogLine = "Generating for Visual Studio 2022.\n";
 		else if (m_eVSVersion == k_EVSVersion_2019)
 			pchLogLine = "Generating for Visual Studio 2019.\n";

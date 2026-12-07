@@ -5,7 +5,7 @@ VPC generates project and makefiles for the Valve Source SDK.
 ## Requirements
 
 - CMake 3.20 or newer
-- A C++20 compiler (Visual Studio 2022 17.8+, GCC 12+, or Clang 15+ recommended)
+- A C++20 compiler (Visual Studio 2022 17.8+, Visual Studio 2026 18.x, GCC 12+, or Clang 15+ recommended)
 - A Source SDK checkout and its `vpc_scripts` directory at runtime when generating SDK projects
 
 ## Build with CMake
@@ -28,8 +28,9 @@ cmake --build build --config Release --parallel
 
 To use the resulting executable with a Source SDK checkout, place it in that checkout's
 `devtools/bin` directory and run it from a directory within the same checkout. VPC locates
-the corresponding `vpc_scripts` tree at runtime; those SDK scripts are intentionally not
-duplicated in this source repository.
+the corresponding `vpc_scripts` tree at runtime. This repository includes the two Windows
+generator definitions expected at `vpc_scripts/definitions/win32_2005.def` and
+`vpc_scripts/definitions/win32_2010.def`; the remaining SDK scripts are not duplicated.
 
 ## Build options
 
@@ -52,3 +53,19 @@ only needed later to open or build the generated files.
 
 The Visual Studio solution and project files remain available for existing workflows.
 CMake is the recommended cross-platform build entry point.
+
+
+## Visual Studio generation targets
+
+The Windows generator supports these project formats:
+
+| Selector | Generated project | Solution format |
+| --- | --- | --- |
+| `/2005` | Legacy `.vcproj` | 9.00 |
+| `/2008` | Legacy `.vcproj` | 10.00 |
+| `/2010` | MSBuild `.vcxproj` | 11.00 |
+| `/2012`, `/2013`, `/2015`, `/2019`, `/2022`, `/2026` | MSBuild `.vcxproj` | 12.00 |
+
+Visual Studio 2026 is the product released in November 2025. `/2025` is accepted as a
+release-year alias for `/2026`; generated files identify the product as Visual Studio 2026.
+Visual Studio 2022 remains the default target.
